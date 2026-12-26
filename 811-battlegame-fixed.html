@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>811 大亂鬥</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1c293b;--ink:#f4f7fb;--muted:#a9b8ca;--gold:#ffd36a}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#101827,#202c3e);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;overscroll-behavior:none}
+header{text-align:center;padding:12px 10px 5px}h1{margin:0;font-size:clamp(25px,5vw,38px)}header p{margin:5px 0;color:var(--muted);font-size:13px}
+main{max-width:1050px;margin:auto;padding:8px 10px 24px}.panel{background:var(--panel);border:1px solid #34465e;border-radius:16px;padding:10px;margin:9px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+button,select{border:1px solid #53677f;background:#2a3a50;color:white;border-radius:12px;padding:10px 12px;font-size:14px;touch-action:manipulation}
+button{user-select:none;-webkit-user-select:none}button:active{transform:scale(.96);filter:brightness(1.2)}
+button.primary{background:#16865b;border-color:#31bd82;font-weight:800}
+#game{width:100%;height:auto;display:block;background:#d8e9f5;border-radius:13px;border:2px solid #60758b;touch-action:none}
+.hud{display:flex;justify-content:space-between;gap:10px;margin:6px 0;font-weight:700}.playerhud{width:49%;min-width:0}.playerhud.right{text-align:right}.bar{height:13px;background:#526174;border-radius:20px;overflow:hidden;margin-top:4px}.fill{height:100%;background:#6ee39b;width:100%;transition:width .15s}.small{font-size:12px;color:var(--muted);text-align:center}
+#message{text-align:center;min-height:28px;color:var(--gold);font-weight:800;padding:5px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.controlgroup{min-width:0}.controltitle{text-align:center;font-size:12px;color:var(--muted);margin-bottom:5px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-width:250px;margin:auto}.pad button{min-height:52px;font-size:20px;padding:5px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}.actions button{min-height:48px;padding:7px 4px;font-weight:800}.actions .ult{background:#694b18;border-color:#ffd36a;color:#fff2b5}
+#p2controls[aria-disabled="true"]{opacity:.35;filter:grayscale(.5)}
+@media(min-width:760px){.controls{grid-template-columns:1fr 1fr;max-width:760px;margin:10px auto}.small{font-size:13px}}
+@media(max-width:430px){main{padding:5px 6px 18px}.panel{padding:8px;margin:7px 0}.controls{gap:7px}.pad button{min-height:48px}.actions button{min-height:48px;font-size:12px}button,select{padding:9px 8px}.hud{font-size:13px}}
+</style>
+</head>
+<body>
+<header><h1>🥊 811 大亂鬥</h1><p>班級亂鬥・觸控強化版｜手機、iPad 與電腦皆可遊玩</p></header>
+<main>
+<section class="panel"><div class="row">
+<label>模式 <select id="mode"><option value="cpu">單人 vs 電腦</option><option value="two">雙人同機</option></select></label>
+<label>場地 <select id="stage"><option value="class">教室</option><option value="court">籃球場</option><option value="rest">廁所</option></select></label>
+<label>玩家一 <select id="c1"></select></label><label>玩家二 <select id="c2"></select></label>
+<button class="primary" id="start">開始對戰 / 重新開始</button>
+</div></section>
+<section class="panel">
+<div class="hud">
+<div class="playerhud"><span id="name1">狄龍</span>　<span id="hp1">120</span> HP<div class="bar"><div class="fill" id="bar1"></div></div><div class="small" id="form1">大招能量 0%</div></div>
+<div class="playerhud right"><span id="name2">阿蘇</span>　<span id="hp2">100</span> HP<div class="bar"><div class="fill" id="bar2"></div></div><div class="small" id="form2">大招能量 0%</div></div>
+</div>
+<canvas id="game" width="960" height="480" aria-label="811 大亂鬥遊戲畫面"></canvas>
+<div id="message">選好角色後按「開始對戰」！</div>
+<div class="small">攻擊命中可累積大招能量；能量滿格後使用大招。滷蛋的「現煮現吃」可恢復 35 HP。</div>
+</section>
+<section class="panel"><b>觸控操作</b>
+<div class="controls">
+<div class="controlgroup"><div class="controltitle">玩家一（左側）</div><div class="pad">
+<button data-key="a" aria-label="玩家一向左">◀</button><button data-key="w" aria-label="玩家一跳躍">▲</button><button data-key="d" aria-label="玩家一向右">▶</button><span></span><button data-key="s" aria-label="玩家一向下">▼</button><span></span>
+</div><div class="actions"><button data-key="j">技能 1</button><button data-key="k">技能 2</button><button data-key="l">技能 3</button><button class="ult" data-key="u">✨ 大招</button></div></div>
+<div class="controlgroup" id="p2controls"><div class="controltitle">玩家二（右側）</div><div class="pad">
+<button data-key="left">◀</button><button data-key="up">▲</button><button data-key="right">▶</button><span></span><button data-key="down">▼</button><span></span>
+</div><div class="actions"><button data-key="1">技能 1</button><button data-key="2">技能 2</button><button data-key="3">技能 3</button><button class="ult" data-key="0">✨ 大招</button></div></div>
+</div>
+<p class="small">鍵盤：玩家一 A/D 移動、W 跳躍、J/K/L 技能、U 大招；玩家二 ←/→ 移動、↑ 跳躍、1/2/3 技能、0 大招。</p>
+</section>
+</main>
+<script>
+const chars={
+"狄龍":{hp:120,skills:[["彈鼻屎",12,"shot"],["肘擊",22,"melee"],["髒球打法",18,"rush"]],ult:"狄龍宣言",color:"#e46c54",boost:[["巨型彈鼻屎",20],["強力肘擊",30],["籃球連擊",25]]},
+"阿蘇":{hp:100,skills:[["拖鞋飛擊",15,"shot"],["囂張步伐",10,"rush"],["阿蘇震場",20,"melee"]],ult:"8+9 覺醒",color:"#e6b74e",boost:[["雙拖鞋飛擊",22],["極速步伐",18],["震場衝擊",28]]},
+"炒飯王":{hp:110,skills:[["炒飯神技",16,"shot"],["美人痣閃耀",8,"flash"],["料理之魂",22,"melee"]],ult:"炒飯宗師",color:"#e5a83e",boost:[["黃金炒飯波",24],["閃耀強光",16],["鍋鏟旋風",30]]},
+"糖糖":{hp:95,skills:[["貝斯狂奏",18,"shot"],["過動衝刺",15,"rush"],["音樂干擾",12,"flash"]],ult:"電音女僕",color:"#bd8ce8",boost:[["重低音音波",26],["閃電衝刺",22],["節奏震波",20]]},
+"滷蛋":{hp:130,skills:[["超大聲吼叫",18,"shot"],["現煮現吃",0,"heal"],["飯鍋衝撞",24,"rush"]],ult:"終極大廚",color:"#8dba75",boost:[["超音量吼叫",26],["豪華補給",0],["大鍋衝撞",32]]}
+};
+const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
+for(const id of ["c1","c2"])Object.keys(chars).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;$(id).append(o)});
+$("c2").value="阿蘇";
+let players=[],running=false,keys={},stage="class",mode="cpu",winner="",cooldowns=[{},{}],effects=[],shake=0,ultFlash=0,lastTime=0;
+function makePlayer(name,x,side){const c=chars[name];return{name,x,y:340,vx:0,vy:0,hp:c.hp,max:c.hp,side,color:c.color,energy:0,form:0,face:side===0?1:-1,stun:0,healAt:0,anim:0};}
+function reset(){mode=$("mode").value;stage=$("stage").value;players=[makePlayer($("c1").value,250,0),makePlayer($("c2").value,710,1)];running=true;winner="";cooldowns=[{},{}];effects=[];shake=0;ultFlash=0;$("message").textContent="開打！命中累積能量，放出華麗大招！";$("p2controls").setAttribute("aria-disabled",mode==="cpu"?"true":"false");updateHud();draw();}
+$("start").onclick=reset;
+function updateHud(){players.forEach((p,i)=>{$("name"+(i+1)).textContent=p.name;$("hp"+(i+1)).textContent=Math.max(0,Math.ceil(p.hp));$("bar"+(i+1)).style.width=Math.max(0,p.hp/p.max*100)+"%";$("form"+(i+1)).textContent=p.form>0?`✨ ${chars[p.name].ult}（${Math.ceil(p.form/60)}秒）`:`大招能量 ${Math.floor(p.energy)}%`;});}
+function particle(x,y,color,count=12,power=4){for(let n=0;n<count;n++){const a=Math.random()*Math.PI*2,s=.8+Math.random()*power;effects.push({type:"particle",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:25+Math.random()*15,max:40,color,r:2+Math.random()*4});}}
+function ring(x,y,color){effects.push({type:"ring",x,y,life:26,max:26,color,r:10});}
+function attack(i,n){if(!running||winner||!players[i])return;const p=players[i],e=players[1-i],c=chars[p.name],now=Date.now();if((cooldowns[i][n]||0)>now)return;
+let sk=p.form>0?{name:c.boost[n-1][0],damage:c.boost[n-1][1],type:c.skills[n-1][2]}:{name:c.skills[n-1][0],damage:c.skills[n-1][1],type:c.skills[n-1][2]};
+if(sk.type==="heal"){if(now-p.healAt<30000){$("message").textContent="現煮現吃還在冷卻中！";return;}const old=p.hp;p.hp=Math.min(p.max,p.hp+35);p.healAt=now;particle(p.x,p.y-20,"#7dffb2",24,5);ring(p.x,p.y,"#7dffb2");$("message").textContent=p.name+" 現煮現吃，恢復 "+Math.round(p.hp-old)+" HP！";cooldowns[i][n]=now+2500;updateHud();return;}
+cooldowns[i][n]=now+(n===1?850:n===2?1300:1800);p.anim=12;
+let hit=Math.abs(e.x-p.x)<=(sk.type==="shot"?350:130)&&Math.abs(e.y-p.y)<95;
+if(sk.type==="rush"){p.x=Math.max(35,Math.min(925,p.x+p.face*70));hit=Math.abs(e.x-p.x)<145&&Math.abs(e.y-p.y)<100;particle(p.x,p.y,"#fff1a8",15,5);}
+if(sk.type==="shot"){effects.push({type:"projectile",x:p.x+p.face*30,y:p.y+8,vx:p.face*9,life:42,color:p.form>0?"#ffe66d":p.color,r:p.form>0?13:8,owner:i});}
+if(sk.type==="flash"){ultFlash=8;particle(p.x,p.y-5,"#fff7b0",20,5);}
+if(hit){const dmg=sk.damage;e.hp-=dmg;e.x=Math.max(35,Math.min(925,e.x+p.face*(sk.type==="shot"?18:38)));e.stun=12;p.energy=Math.min(100,p.energy+28);particle(e.x,e.y,"#fff3a1",18,6);ring(e.x,e.y,p.form>0?"#ffda56":"#ffffff");shake=7;$("message").textContent=p.name+" 使用「"+sk.name+"」！造成 "+dmg+" 傷害";if(e.hp<=0){e.hp=0;winner=p.name;running=false;$("message").textContent="🏆 "+winner+" 獲勝！按重新開始再玩一次。";}}
+else $("message").textContent=p.name+" 使用「"+sk.name+"」！";
+updateHud();}
+function transform(i){const p=players[i];if(!running||!p||p.form>0)return;if(p.energy<100){$("message").textContent=p.name+" 的大招能量還沒滿！";return;}p.energy=0;p.form=900;ultFlash=20;shake=14;particle(p.x,p.y,"#ffe36b",55,8);ring(p.x,p.y,"#fff3a6");effects.push({type:"ult",x:p.x,y:p.y,color:p.color,life:80,max:80});$("message").textContent="🌟 "+p.name+" 發動大招：「"+chars[p.name].ult+"」！";updateHud();}
+function keyAction(k,down){const was=keys[k];keys[k]=down;if(!down||was)return;
+if(k==="j")attack(0,1);if(k==="k")attack(0,2);if(k==="l")attack(0,3);if(k==="u")transform(0);
+if(k==="1")attack(1,1);if(k==="2")attack(1,2);if(k==="3")attack(1,3);if(k==="0")transform(1);
+if(k==="w"&&players[0]&&players[0].y>=339)players[0].vy=-12;
+if(k==="up"&&players[1]&&players[1].y>=339)players[1].vy=-12;
+}
+document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(k))e.preventDefault();const map={arrowleft:"left",arrowright:"right",arrowup:"up",arrowdown:"down"};keyAction(map[k]||k,true);});
+document.addEventListener("keyup",e=>{const k=e.key.toLowerCase(),map={arrowleft:"left",arrowright:"right",arrowup:"up",arrowdown:"down"};keys[map[k]||k]=false;});
+document.querySelectorAll("[data-key]").forEach(b=>{const k=b.dataset.key;b.addEventListener("contextmenu",e=>e.preventDefault());b.addEventListener("pointerdown",e=>{e.preventDefault();if(mode==="cpu"&&["left","right","up","down","1","2","3","0"].includes(k))return;try{b.setPointerCapture(e.pointerId)}catch(_){}keyAction(k,true);});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,e=>{keys[k]=false;}));});
+function drawFace(p){/* 正面五官固定朝向鏡頭，不隨角色移動方向轉側臉 */ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(-9,-5,5.3,7,0,0,Math.PI*2);ctx.ellipse(9,-5,5.3,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#172333";ctx.beginPath();ctx.arc(-8,-4,2.4,0,Math.PI*2);ctx.arc(10,-4,2.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#3a2530";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-15,-14);ctx.lineTo(-5,-12);ctx.moveTo(5,-12);ctx.lineTo(15,-14);ctx.stroke();ctx.strokeStyle="#6c2930";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,5,6,0.15,Math.PI-0.15);ctx.stroke();}
+function draw(){ctx.clearRect(0,0,960,480);ctx.save();if(shake>0){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.82;if(shake<.5)shake=0;}
+let sky=ctx.createLinearGradient(0,0,0,480);sky.addColorStop(0,stage==="rest"?"#d9d8e7":"#b9e3f5");sky.addColorStop(1,"#f4f0df");ctx.fillStyle=sky;ctx.fillRect(0,0,960,480);
+if(stage==="class"){ctx.fillStyle="#e6c98f";ctx.fillRect(0,350,960,130);ctx.fillStyle="#9b744d";for(let x=80;x<900;x+=180){ctx.fillRect(x,205,105,75);ctx.fillRect(x+8,280,8,65);ctx.fillRect(x+90,280,8,65);}ctx.fillStyle="#7c9baf";ctx.fillRect(0,0,960,20);}
+if(stage==="court"){ctx.fillStyle="#c98d59";ctx.fillRect(0,350,960,130);ctx.strokeStyle="#fff4d8";ctx.lineWidth=5;ctx.strokeRect(35,365,890,95);ctx.beginPath();ctx.arc(480,412,65,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#e7e7e7";ctx.fillRect(45,245,10,105);ctx.fillRect(905,245,10,105);}
+if(stage==="rest"){ctx.fillStyle="#b9c7d0";ctx.fillRect(0,350,960,130);ctx.fillStyle="#8ba2ad";for(let x=90;x<900;x+=210){ctx.fillRect(x,95,140,220);ctx.fillStyle="#d9e5e8";ctx.fillRect(x+12,110,116,190);ctx.fillStyle="#8ba2ad";}}
+ctx.fillStyle="#4e6476";ctx.fillRect(0,430,960,50);
+for(const ef of effects){if(ef.type==="particle"){ctx.globalAlpha=Math.max(0,ef.life/ef.max);ctx.fillStyle=ef.color;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r*Math.max(.3,ef.life/ef.max),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+if(ef.type==="ring"){ctx.globalAlpha=ef.life/ef.max;ctx.strokeStyle=ef.color;ctx.lineWidth=4;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r+(1-ef.life/ef.max)*75,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+if(ef.type==="projectile"){ctx.fillStyle=ef.color;ctx.shadowColor=ef.color;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(ef.x,ef.y,ef.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+if(ef.type==="ult"){ctx.globalAlpha=ef.life/ef.max;ctx.strokeStyle=ef.color;ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(ef.x,ef.y+25,40+(1-ef.life/ef.max)*100,80+(1-ef.life/ef.max)*40,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}}
+players.forEach(p=>{if(!p)return;ctx.save();ctx.translate(p.x,p.y);if(p.form>0){ctx.globalAlpha=.3+Math.sin(performance.now()/70)*.12;ctx.fillStyle="#ffdf63";ctx.beginPath();ctx.arc(0,0,42+Math.sin(performance.now()/90)*5,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle="#fff1a0";ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,39+Math.sin(performance.now()/100)*4,0,Math.PI*2);ctx.stroke();}
+ctx.fillStyle="rgba(0,0,0,.18)";ctx.beginPath();ctx.ellipse(0,92,40,9,0,0,Math.PI*2);ctx.fill();
+ctx.fillStyle=p.form>0?"#ffd36a":p.color;ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.22)";ctx.lineWidth=2;ctx.stroke();
+drawFace(p);
+ctx.fillStyle="#fff";ctx.fillRect(-21,24,42,53);ctx.fillStyle="#267e58";ctx.fillRect(-21,24,42,9);ctx.fillRect(-21,69,42,8);ctx.fillStyle="#243449";ctx.fillRect(-22,77,17,18);ctx.fillRect(5,77,17,18);
+ctx.fillStyle="#fff";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.fillText(p.name,0,-42);if(p.anim>0){ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.face*22,-2,17,-.8,.8);ctx.stroke();}ctx.restore();});
+if(ultFlash>0){ctx.fillStyle=`rgba(255,245,170,${ultFlash/45})`;ctx.fillRect(0,0,960,480);ultFlash--;}
+ctx.restore();}
+function frame(now=0){const dt=Math.min(2,(now-lastTime)/16.67||1);lastTime=now;
+if(running){players.forEach((p,i)=>{const left=i===0?"a":"left",right=i===0?"d":"right";if(keys[left]){move(p,-1);p.face=-1;}else if(keys[right]){move(p,1);p.face=1;}else p.vx*=Math.pow(.78,dt);p.x=Math.max(35,Math.min(925,p.x+p.vx*dt));p.y+=p.vy*dt;p.vy+=.65*dt;if(p.y>340){p.y=340;p.vy=0;}if(p.form>0)p.form=Math.max(0,p.form-dt);if(p.anim>0)p.anim-=dt;});
+if(mode==="cpu"&&players[1]){const p=players[1],e=players[0];if(Math.abs(e.x-p.x)>115)move(p,e.x>p.x?1:-1);else{p.vx*=.5;if(Math.random()<.018*dt)attack(1,1+Math.floor(Math.random()*3));}if(p.energy>=100&&Math.random()<.01*dt)transform(1);}
+updateHud();}
+for(const ef of effects){ef.life-=dt;if(ef.type==="particle"){ef.x+=ef.vx*dt;ef.y+=ef.vy*dt;ef.vy+=.08*dt;}if(ef.type==="projectile"){ef.x+=ef.vx*dt;}}
+effects=effects.filter(e=>e.life>0);draw();requestAnimationFrame(frame);}
+function move(p,dir){p.vx=dir*4.2;}
+reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
